@@ -7,12 +7,17 @@ import time
 import json
 import requests
 from base64 import b64encode
-from urllib import request, parse
+from urllib import request, parse, error
 import numpy as np
 
 # ============================================
 # FUNCTIONS
 # ============================================
+
+IDT_URLS = ["https://eu.idtdna.com/Identityserver/connect/token",
+            "https://www.idtdna.com/Identityserver/connect/token"]
+
+
 def vprint(str,verbose=False,**kwargs):
 	if verbose: print(str,**kwargs)
 
@@ -113,20 +118,33 @@ def get_new_token(user_info,verbose=False):
                     "password" : idt_password }
     request_data = parse.urlencode(data_dict).encode()
 
-    post_request = request.Request("https://www.idtdna.com/Identityserver/connect/token",
-                                    data = request_data,
-                                    headers = request_headers,
-                                    method = "POST")
+    for url in IDT_URLS:
+        try:
+            post_request = request.Request(
+                url,
+                data=request_data,
+                headers=request_headers,
+                method="POST"
+            )
 
-    # Transmit the HTTP request and get HTTP response
-    response = request.urlopen(post_request)
-#    response = requests.get(post_request)
-    # Process the HTTP response for the desired data
-    body = response.read().decode()
+            with request.urlopen(post_request) as response:
+                # Transmit the HTTP request and get HTTP response
+                # Process the HTTP response for the desired data
+                body = response.read().decode()
+                break
+
+        except error.HTTPError as e:
+            if e.code in (403, 404, 500, 502, 503, 504):
+                print(f"Endpoint {url} returned HTTP {e.code}. Trying fallback...")
+                continue
+            else:
+                raise
+    else: # Else clause to avoid continuing if there is no response
+        raise RuntimeError("Failed to get a valid response from any IDT endpoint.")
 
     # Error and return the response from the endpoint if there was a problem
-    if (response.status != 200):
-        raise RuntimeError("Request failed with error code:" + response.status + "\nBody:\n" + body)
+    if response.status != 200:
+        raise RuntimeError("Request failed with error code:" + str(response.status) + "\nBody:\n" + body)
 
     body_dict = json.loads(body)
     return body_dict

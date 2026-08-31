@@ -12,7 +12,7 @@ Explanation for the different scripts:
 
 ```
 usage: JohnBercow.py [-h] [--order_pdbs ORDER_PDBS] [--order_fasta ORDER_FASTA] --order_name ORDER_NAME --gg_vector GG_VECTOR [GG_VECTOR ...] --species SPECIES --design_prefix DESIGN_PREFIX --design_id DESIGN_ID [--skip_idt_query] [--idt_score IDT_SCORE]
-                     [--starting_kmers_weight STARTING_KMERS_WEIGHT] [--n_domesticator_steps N_DOMESTICATOR_STEPS] [--max_attempts MAX_ATTEMPTS] [--max_length MAX_LENGTH] [--print_hto] [--no_layout] [--no_plasmids] [--verbose] [--echo]
+                     [--starting_kmers_weight STARTING_KMERS_WEIGHT] [--n_domesticator_steps N_DOMESTICATOR_STEPS] [--max_attempts MAX_ATTEMPTS] [--max_length MAX_LENGTH] [--print_hto] [--no_layout] [--no_plasmids] [--verbose] [--echo] [--output_folder OUTPUT_FOLDER]
 
  * Generates an IDT-ready .xlsx file for ordering eBlocks from a folder of PDBs and/or a concatenated FASTA file.
  * Appropriate overhangs for Golden Gate cloning into entry vector(s) of interest are added automatically.
@@ -65,6 +65,8 @@ options:
   --no_plasmids         do not generate the cloned plasmid maps.
   --verbose             increase the verbosity of th e output (recommended).
   --echo                generates outputs formated as 384w plates (for ordering into ECHO-qualified plates). Currently only available in conjuction with the no_layout option.
+  --output_folder OUTPUT_FOLDER
+                        folder in which output files will be saved; created if it does not exist.
 ```
 
 ---
