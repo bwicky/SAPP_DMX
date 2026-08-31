@@ -31,6 +31,10 @@ import idt # IDT API - from Ryan.
 # ============================================
 # HARD-CODED DEFINITIONS
 # ============================================
+
+# File localisation
+JB_folder = os.path.dirname(os.path.abspath(__file__))
+
 # Restriction enzyme and Cterm/Nterm protein tags of the different GG vectors.
 # Enzyme / Nterm-tag / Cterm-tag / 5'-sticky / 3'-sticky / description
 vectors = {
@@ -51,7 +55,7 @@ vectors = {
 vec_str = '\n'.join([f' - {k} ({v[0]}): {v[5]} | {v[1]}[...]{v[2]}' for k, v in vectors.items()]) # for argparse description
 
 # All lab-available plasmids
-gg_vectors = glob.glob('./entry_vectors/*.fa')
+gg_vectors = glob.glob(f'{JB_folder}/entry_vectors/*.fa')
 entry_vectors = {}
 for v in gg_vectors:
     records = SeqIO.parse(v, 'fasta')
@@ -222,6 +226,14 @@ parser.add_argument(
         help="generates outputs formated as 384w plates (for ordering into ECHO-qualified plates). Currently only available in conjuction with the no_layout option.",
         action='store_true',
         )
+parser.add_argument(
+        '--output_folder',
+        help="specify the folder where output files will be saved.",
+        action='store',
+        type=str,
+        default=None,
+        )
+
 
 args = parser.parse_args()
 
@@ -230,16 +242,21 @@ if args.order_pdbs == None and args.order_fasta == None:
     print('Either a folder containing PDBs or a FASTA file need to be specified. System exiting...')
     sys.exit()
 
-if args.order_pdbs == None:
+# Get the output folder based on the provided arguments.
+if args.output_folder == None:
+    if args.order_pdbs == None:
 
-    if '/' in args.order_fasta:
-        output_folder = '/'.join(args.order_fasta.split('/')[:-1]) + '/'
+        if '/' in args.order_fasta:
+            output_folder = '/'.join(args.order_fasta.split('/')[:-1]) + '/'
+
+        else:
+            output_folder = './'
 
     else:
-        output_folder = './'
-
+        output_folder = args.order_pdbs
 else:
-    output_folder = args.order_pdbs
+    output_folder = os.path.join(args.output_folder, '')
+    os.makedirs(output_folder, exist_ok=True)
 
 if args.max_length < 600:
     print('IDT cannot synthesise eBlocks outside of the 300-1500 bp range. Splitting a gene of less than 600 bp will generate fragments that are smaller than 300 bp each. System exiting...')
